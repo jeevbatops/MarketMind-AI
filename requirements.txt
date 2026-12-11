@@ -1,0 +1,12 @@
+# Recommended runtime: Python 3.11
+pandas
+numpy
+sqlalchemy
+psycopg2-binary
+python-dotenv
+google-genai
+langgraph
+faiss-cpu
+crewai
+streamlit
+plotly

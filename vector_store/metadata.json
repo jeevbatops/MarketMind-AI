@@ -1,0 +1,98 @@
+[
+  {
+    "content": "# MarketMind AI — Business Interpretation Guidelines\n\nThese are project rules for interpreting the historical Olist data.\n\n## Separate measurement from explanation\nA metric describes observed data; it does not automatically explain why it happened. Say “late orders had a lower average review score” rather than “late delivery caused lower reviews.” Use “associated with,” “may indicate,” or “warrants investigation” where appropriate.\n\n## State denominators\nWhen reporting a percentage, explain its population. The late-delivery rate uses delivered orders with required actual and estimated timestamps. Review averages use available review records. Category share uses the category-revenue total included in that analysis.\n\n## Do not conflate measures\n- Product revenue: `SUM(order_items.price)`.\n- Freight: `order_items.freight_value`.\n- Payment value: `SUM(payments.payment_value)`.\n- Order count: count of `orders`.\n- Payment-record count: count of `payments`.\n\nThese measures have different grai",
+    "source": "knowledge_base\\business_knowledge\\interpretation_guidelines.md",
+    "filename": "interpretation_guidelines.md",
+    "chunk_index": 0
+  },
+  {
+    "content": "lue: `SUM(payments.payment_value)`.\n- Order count: count of `orders`.\n- Payment-record count: count of `payments`.\n\nThese measures have different grains and meanings. Do not call payment records orders or describe product revenue as cash collected.\n\n## Respect table grain\nIdentify each table's grain before joining. Joining order items and payments at row level can multiply records because both are one-to-many from orders. Aggregate each child table before combining measures. Geolocation has multiple rows per ZIP prefix and also requires care.\n\n## Handle missing data carefully\nMissing timestamps can be expected for orders that have not reached a lifecycle stage. Evaluate missingness by status and metric eligibility. Never invent missing dates. State exclusions and eligible populations when relevant.\n\n## Respect historical coverage\nThe dataset covers 2016–2018 and ends in September 2018. Do not describe results as current or live. Treat September 2018 as potentially incomplete.\n\n## Label",
+    "source": "knowledge_base\\business_knowledge\\interpretation_guidelines.md",
+    "filename": "interpretation_guidelines.md",
+    "chunk_index": 1
+  },
+  {
+    "content": "set covers 2016–2018 and ends in September 2018. Do not describe results as current or live. Treat September 2018 as potentially incomplete.\n\n## Label geography precisely\nCustomer state and seller state are different dimensions. Label them explicitly. Include sample sizes when comparing state-level rates; small samples can produce volatile percentages.\n\n## Preserve untranslated categories\nSome product category names have no English translation. Preserve their contribution using an explicit unknown/untranslated label rather than silently dropping them.\n\n## Keep recommendations proportional to evidence\nA high late-delivery rate may justify a logistics investigation; it does not prove the cause. Revenue concentration may justify monitoring category exposure; it does not prove risk will materialize. Lower review scores among late orders may justify further analysis; it does not establish causality.\n\n## Assistant response checklist\n1. Retrieve actual metrics or source data; never invent fig",
+    "source": "knowledge_base\\business_knowledge\\interpretation_guidelines.md",
+    "filename": "interpretation_guidelines.md",
+    "chunk_index": 2
+  },
+  {
+    "content": "ustify further analysis; it does not establish causality.\n\n## Assistant response checklist\n1. Retrieve actual metrics or source data; never invent figures.\n2. State metric scope when it affects interpretation.\n3. Include units, currency, time period, and denominator where relevant.\n4. Separate observed facts from hypotheses.\n5. Mention material data limitations.\n6. If sources do not support an answer, say what is missing rather than guessing.",
+    "source": "knowledge_base\\business_knowledge\\interpretation_guidelines.md",
+    "filename": "interpretation_guidelines.md",
+    "chunk_index": 3
+  },
+  {
+    "content": "# MarketMind AI — Metric Definitions\n\n**Dataset:** Olist Brazilian E-Commerce (2016–2018)  \n**Currency:** Brazilian Real (BRL / R$)\n\nThese are the current project's metric definitions, not official accounting definitions.\n\n## Product revenue\nSum of `order_items.price`. Freight (`freight_value`) is excluded. The current implementation includes item rows across all order statuses; it is not restricted to delivered orders. Current result: **R$13,591,643.70**. Call this *product revenue*, not cash collected or recognized accounting revenue.\n\n## Order count\nCount of rows in `orders`, one row per `order_id`. Current result: **99,441**.\n\n## Average order value (AOV)\nProduct revenue divided by total order count. The current denominator includes all orders, including any without item rows. Calculate from unrounded values and round only for display.\n\n## Revenue by category\nSum item prices grouped by product category, joining `order_items` to `products` and then `category_translations`. Preserve",
+    "source": "knowledge_base\\business_metrics\\metric_definitions.md",
+    "filename": "metric_definitions.md",
+    "chunk_index": 4
+  },
+  {
+    "content": ".\n\n## Revenue by category\nSum item prices grouped by product category, joining `order_items` to `products` and then `category_translations`. Preserve untranslated/missing categories as `Unknown`; do not silently drop them. Leading category: `health_beauty`, **R$1,258,681.34**. Current profiling found 1,627 category rows without an English translation; translation coverage was approximately 98.56%.\n\n## Category revenue share\nCategory revenue divided by total category revenue, multiplied by 100. Cumulative share is the running total after sorting categories from highest to lowest revenue. This measures concentration; it does not explain its cause.\n\n## Monthly revenue\nSum `order_items.price` grouped by the month of `orders.order_purchase_timestamp`. This is purchase-month product revenue, not payment or delivery-month revenue. The dataset ends in September 2018, which may be an incomplete final month; do not interpret its low observed value as a real collapse.\n\n## Monthly orders\nCount ord",
+    "source": "knowledge_base\\business_metrics\\metric_definitions.md",
+    "filename": "metric_definitions.md",
+    "chunk_index": 5
+  },
+  {
+    "content": "ds in September 2018, which may be an incomplete final month; do not interpret its low observed value as a real collapse.\n\n## Monthly orders\nCount orders by `order_purchase_timestamp` month. Monthly order counts can include orders without item rows, whereas monthly revenue requires item rows, so their month counts may differ.\n\n## Revenue by customer state\nSum item prices grouped by the customer's state through `orders` and `customers`. This is customer geography, not seller geography. Leading state: SP, **R$5,202,955.05**.\n\n## Revenue by seller\nSum item prices grouped by seller through `order_items` and `sellers`. Leading seller in the current analysis: `4869f7a5dfa277a7dca6462dcf3b52b2`, seller state SP, **R$229,472.63**.\n\n## Payment value by method\nSum `payments.payment_value` grouped by `payment_type`. Payment grain is `(order_id, payment_sequential)`; an order may have multiple payment rows. Credit card: 76,795 records and **R$12,542,084.19**. Total payment value is **R$13,591,643.",
+    "source": "knowledge_base\\business_metrics\\metric_definitions.md",
+    "filename": "metric_definitions.md",
+    "chunk_index": 6
+  },
+  {
+    "content": "ent_sequential)`; an order may have multiple payment rows. Credit card: 76,795 records and **R$12,542,084.19**. Total payment value is **R$13,591,643.19**, differing from product revenue by R$0.51. Do not treat these measures as interchangeable.\n\n## Delivery performance\nEligible population: delivered orders with required actual and estimated timestamps. Actual delivery days = customer delivery timestamp minus purchase timestamp. Estimated delivery days = estimated delivery timestamp minus purchase timestamp. Late means actual delivery timestamp is later than estimated timestamp.\n\nCurrent result: 96,470 eligible delivered orders; average actual delivery 12.56 days; average estimated delivery 23.74 days; 7,826 late orders; late rate 8.11%; average delay among late orders 9.55 days. There are 96,478 delivered orders overall; 8 lack timestamps required by this calculation.\n\n## Delivery by state\nGroup delivery lateness by customer state. Include sample size when comparing rates. AL has the",
+    "source": "knowledge_base\\business_metrics\\metric_definitions.md",
+    "filename": "metric_definitions.md",
+    "chunk_index": 7
+  },
+  {
+    "content": "s required by this calculation.\n\n## Delivery by state\nGroup delivery lateness by customer state. Include sample size when comparing rates. AL has the highest observed rate in the current analysis: 23.93% across 397 eligible delivered orders.\n\n## Delivery versus review score\nLate orders average 2.57; on-time orders average 4.29; observed difference 1.72 points. This is an association, not proof that lateness caused lower scores.\n\n## Average review score\nArithmetic mean of `reviews.review_score`, on a 1–5 scale. It is an average of available review records, not necessarily a unique-customer satisfaction score.",
+    "source": "knowledge_base\\business_metrics\\metric_definitions.md",
+    "filename": "metric_definitions.md",
+    "chunk_index": 8
+  },
+  {
+    "content": "# Olist Dataset — MarketMind Data Guide\n\n## Scope\nMarketMind AI uses the public Olist Brazilian E-Commerce dataset covering 2016–2018. It is historical data, not a live operational feed. It is stored in PostgreSQL database `marketmind_ai`.\n\n## Source CSV files\n1. `olist_customers_dataset.csv`\n2. `olist_geolocation_dataset.csv`\n3. `olist_order_items_dataset.csv`\n4. `olist_order_payments_dataset.csv`\n5. `olist_order_reviews_dataset.csv`\n6. `olist_orders_dataset.csv`\n7. `olist_products_dataset.csv`\n8. `olist_sellers_dataset.csv`\n9. `product_category_name_translation.csv`\n\n## Imported row counts\n| Table | Rows |\n|---|---:|\n| customers | 99,441 |\n| geolocation | 1,000,163 |\n| order_items | 112,650 |\n| payments | 103,886 |\n| reviews | 99,224 |\n| orders | 99,441 |\n| products | 32,951 |\n| sellers | 3,095 |\n| category_translations | 71 |\n\n## Order status profile\n| Status | Orders |\n|---|---:|\n| delivered | 96,478 |\n| shipped | 1,107 |\n| canceled | 625 |\n| unavailable | 609 |\n| invoiced | 314 |",
+    "source": "knowledge_base\\dataset_documentation\\dataset_overview.md",
+    "filename": "dataset_overview.md",
+    "chunk_index": 9
+  },
+  {
+    "content": "status profile\n| Status | Orders |\n|---|---:|\n| delivered | 96,478 |\n| shipped | 1,107 |\n| canceled | 625 |\n| unavailable | 609 |\n| invoiced | 314 |\n| processing | 301 |\n| created | 5 |\n| approved | 2 |\n\nMissing timestamps must be interpreted alongside order status. A missing delivery date for an order that has not reached delivery may be expected. Eight delivered orders lack one or more timestamps required by the current delivery calculation.\n\n## Data characteristics\n- `orders` has 99,441 unique orders.\n- `order_items` has 112,650 item rows; one order can have multiple items.\n- `payments` has 103,886 payment rows; one order can have multiple payment records.\n- `reviews` has 99,224 rows. The source contains 814 repeated `review_id` values, with repeated IDs associated with different orders. The imported primary key is `(review_id, order_id)`.\n- Payment primary key is `(order_id, payment_sequential)`.\n- Six checked foreign-key orphan checks returned zero after ingestion.\n\n## Geography",
+    "source": "knowledge_base\\dataset_documentation\\dataset_overview.md",
+    "filename": "dataset_overview.md",
+    "chunk_index": 10
+  },
+  {
+    "content": "id)`.\n- Payment primary key is `(order_id, payment_sequential)`.\n- Six checked foreign-key orphan checks returned zero after ingestion.\n\n## Geography\n`customers` stores customer city/state/ZIP prefix. `sellers` stores seller city/state/ZIP prefix. `geolocation` stores ZIP-prefix coordinates and contains over one million rows. It is not a one-row-per-ZIP lookup without aggregation or deduplication. Always distinguish customer geography from seller geography.\n\n## Category translations\n`category_translations` maps Portuguese category names to English names and joins to `products` by `product_category_name`. Some categories lack translations; retain their revenue using an explicit unknown/untranslated label.\n\n## Time boundary\nThe dataset ends in September 2018. Treat September 2018 as a potentially incomplete final month.\n\n## Join safety\n`orders` has one-to-many relationships with `order_items`, `payments`, and `reviews`. Joining order items and payments directly at row level can multiply",
+    "source": "knowledge_base\\dataset_documentation\\dataset_overview.md",
+    "filename": "dataset_overview.md",
+    "chunk_index": 11
+  },
+  {
+    "content": "ers` has one-to-many relationships with `order_items`, `payments`, and `reviews`. Joining order items and payments directly at row level can multiply records and inflate sums. Aggregate each child table to the intended common grain before combining measures. Geolocation can also multiply rows when joined by ZIP prefix without first handling multiple observations.\n\n## Limitations\nDo not use this historical dataset to claim current Olist performance, live inventory, real-time delivery status, or current customer behavior.",
+    "source": "knowledge_base\\dataset_documentation\\dataset_overview.md",
+    "filename": "dataset_overview.md",
+    "chunk_index": 12
+  },
+  {
+    "content": "# MarketMind AI — PostgreSQL Table Catalog\n\nDatabase: `marketmind_ai`.\n\n## customers\n**Grain:** one row per `customer_id`. Primary key: `customer_id`. Includes `customer_unique_id`, ZIP prefix, city, and state. One customer record can be associated with multiple orders.\n\n## orders\n**Grain:** one row per `order_id`. Primary key: `order_id`. `customer_id` references `customers`. Includes status and purchase, approval, carrier, customer-delivery, and estimated-delivery timestamps. Use for order counts, status analysis, and lifecycle dates.\n\n## order_items\n**Grain:** one item within an order. Composite primary key: `(order_id, order_item_id)`. References `orders`, `products`, and `sellers`. Includes `price`, `freight_value`, and `shipping_limit_date`. Project product revenue uses `price`; freight is separate.\n\n## payments\n**Grain:** one payment sequence within an order. Composite primary key: `(order_id, payment_sequential)`. References `orders`. Includes payment type, installments, and `p",
+    "source": "knowledge_base\\dataset_documentation\\table_catalog.md",
+    "filename": "table_catalog.md",
+    "chunk_index": 13
+  },
+  {
+    "content": "nt sequence within an order. Composite primary key: `(order_id, payment_sequential)`. References `orders`. Includes payment type, installments, and `payment_value`. Multiple rows can belong to one order; payment rows are not orders.\n\n## reviews\n**Grain:** one review record associated with an order. Composite primary key: `(review_id, order_id)`. Includes score (1–5), comment title/message, creation date, and answer timestamp. A `review_id` can occur with different order IDs.\n\n## products\n**Grain:** one row per `product_id`. Includes Portuguese category name, product text-length fields, photo quantity, weight, and dimensions. The source spelling `lenght` is retained in the schema.\n\n## sellers\n**Grain:** one row per `seller_id`. Includes seller ZIP prefix, city, and state.\n\n## category_translations\n**Grain:** one row per Portuguese category name. Primary key: `product_category_name`; includes English category name. Joins logically to `products` on `product_category_name`; this relationsh",
+    "source": "knowledge_base\\dataset_documentation\\table_catalog.md",
+    "filename": "table_catalog.md",
+    "chunk_index": 14
+  },
+  {
+    "content": "name. Primary key: `product_category_name`; includes English category name. Joins logically to `products` on `product_category_name`; this relationship is not enforced by a foreign key.\n\n## geolocation\n**Grain:** multiple geographic observations per ZIP-code prefix. Includes generated `geolocation_id`, ZIP prefix, latitude, longitude, city, and state. Aggregate/select a representative location before joining by ZIP prefix to avoid row multiplication.\n\n## Relationship summary\n- customers 1 → many orders\n- orders 1 → many order_items\n- orders 1 → many payments\n- orders 1 → many reviews\n- products 1 → many order_items\n- sellers 1 → many order_items\n- products.category name → category_translations.category name\n- customer/seller ZIP prefixes → geolocation ZIP prefixes, after handling multiple geolocation rows",
+    "source": "knowledge_base\\dataset_documentation\\table_catalog.md",
+    "filename": "table_catalog.md",
+    "chunk_index": 15
+  }
+]
